@@ -3,6 +3,7 @@ from tkinter import ttk, messagebox
 import csv
 import math
 import os
+import tempfile
 
 
 # =========================================================
@@ -63,12 +64,24 @@ def load_students():
 
 
 def save_students(students):
-    create_data_file()
-
-    with open(CSV_FILE, "w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=COLUMNS)
-        writer.writeheader()
-        writer.writerows(students)
+    """Replace the CSV only after the complete new file has been written."""
+    os.makedirs(DATA_FOLDER, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", dir=DATA_FOLDER, newline="", encoding="utf-8",
+            delete=False
+        ) as file:
+            temporary = file.name
+            writer = csv.DictWriter(file, fieldnames=COLUMNS)
+            writer.writeheader()
+            writer.writerows(students)
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporary, CSV_FILE)
+    finally:
+        if temporary is not None and os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 # =========================================================
