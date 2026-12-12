@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 import csv
+import math
 import os
 
 
@@ -20,7 +21,7 @@ SUBJECTS = [
     "Programming"
 ]
 
-DATA_FOLDER = "data"
+DATA_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 CSV_FILE = os.path.join(DATA_FOLDER, "students.csv")
 
 COLUMNS = [
@@ -73,6 +74,14 @@ def save_students(students):
 # =========================================================
 # CALCULATIONS
 # =========================================================
+
+def parse_mark(text):
+    """Return a mark from 0 to 100, or raise ValueError."""
+    mark = float(text)
+    if not math.isfinite(mark) or not 0 <= mark <= 100:
+        raise ValueError("Marks must be between 0 and 100")
+    return mark
+
 
 def calculate_result(student):
     marks = []
@@ -797,22 +806,13 @@ class StudentPerformanceAnalyzer:
                 return
 
             try:
-                marks = float(value)
+                marks = parse_mark(value)
 
             except ValueError:
 
                 messagebox.showerror(
                     "Invalid Marks",
-                    f"Marks for {subject} must be a number."
-                )
-
-                return
-
-            if marks < 0 or marks > 100:
-
-                messagebox.showerror(
-                    "Invalid Marks",
-                    f"{subject} marks must be between 0 and 100."
+                    f"Marks for {subject} must be a number between 0 and 100."
                 )
 
                 return
