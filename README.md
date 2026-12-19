@@ -75,6 +75,7 @@ Student-Performance-Analyzer/
 │   └── students.csv
 ├── .gitignore
 └── README.md
+```
 
 ## Data and privacy
 Records are saved to `data/students.csv`, which Git ignores. Do not commit real student data. To try the app with made-up records, copy `data/students.example.csv` to `data/students.csv`.
