@@ -100,7 +100,7 @@ def calculate_result(student):
     marks = []
 
     for subject in SUBJECTS:
-        marks.append(float(student[subject]))
+        marks.append(parse_mark(student[subject]))
 
     total = sum(marks)
     percentage = total / len(SUBJECTS)
