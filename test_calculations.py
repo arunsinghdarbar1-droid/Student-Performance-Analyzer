@@ -1,0 +1,48 @@
+"""Regression tests for stored student-mark validation.
+
+Run with: python -m unittest -v test_calculations
+"""
+import unittest
+
+from main import SUBJECTS, calculate_result
+
+
+def student_with_marks(value="50"):
+    record = {"Name": "Sample Student", "Roll No": "TEST-001"}
+    record.update({subject: value for subject in SUBJECTS})
+    return record
+
+
+class CalculateResultTests(unittest.TestCase):
+    def test_accepts_boundary_marks(self):
+        result = calculate_result(student_with_marks("100"))
+        self.assertEqual(result["total"], 500)
+        self.assertEqual(result["percentage"], 100)
+        self.assertEqual(result["grade"], "A+")
+        self.assertEqual(result["result"], "PASS")
+
+        zero_result = calculate_result(student_with_marks("0"))
+        self.assertEqual(zero_result["percentage"], 0)
+        self.assertEqual(zero_result["result"], "FAIL")
+
+    def test_rejects_non_numeric_stored_mark(self):
+        record = student_with_marks("50")
+        record[SUBJECTS[0]] = "absent"
+        with self.assertRaisesRegex(ValueError, "could not convert"):
+            calculate_result(record)
+
+    def test_rejects_non_finite_stored_marks(self):
+        for value in ("nan", "inf", "-inf"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "between 0 and 100"):
+                    calculate_result(student_with_marks(value))
+
+    def test_rejects_out_of_range_stored_marks(self):
+        for value in ("-0.01", "100.01"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "between 0 and 100"):
+                    calculate_result(student_with_marks(value))
+
+
+if __name__ == "__main__":
+    unittest.main()
