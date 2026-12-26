@@ -43,6 +43,22 @@ class CalculateResultTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "between 0 and 100"):
                     calculate_result(student_with_marks(value))
 
+    def test_exact_subject_pass_mark_is_accepted(self):
+        result = calculate_result(student_with_marks("40"))
+        self.assertEqual(result["percentage"], 40)
+        self.assertEqual(result["grade"], "D")
+        self.assertEqual(result["result"], "PASS")
+
+    def test_one_mark_below_subject_threshold_fails_even_with_high_average(self):
+        record = student_with_marks("100")
+        record[SUBJECTS[0]] = "39.99"
+
+        result = calculate_result(record)
+
+        self.assertGreaterEqual(result["percentage"], 80)
+        self.assertEqual(result["grade"], "A")
+        self.assertEqual(result["result"], "FAIL")
+
 
 if __name__ == "__main__":
     unittest.main()
