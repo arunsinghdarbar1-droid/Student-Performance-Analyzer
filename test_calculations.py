@@ -31,6 +31,12 @@ class CalculateResultTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "could not convert"):
             calculate_result(record)
 
+    def test_rejects_empty_csv_mark_without_leaking_type_error(self):
+        record = student_with_marks("50")
+        record[SUBJECTS[0]] = None
+        with self.assertRaisesRegex(ValueError, "float\\(\\) argument"):
+            calculate_result(record)
+
     def test_rejects_non_finite_stored_marks(self):
         for value in ("nan", "inf", "-inf"):
             with self.subTest(value=value):
