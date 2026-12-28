@@ -1,87 +1,68 @@
 # Student Performance Analyzer
 
-A Python-based Student Performance Analyzer built with Tkinter GUI.
+[![Tests](https://github.com/arunsinghdarbar1-droid/Student-Performance-Analyzer/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/arunsinghdarbar1-droid/Student-Performance-Analyzer/actions/workflows/tests.yml)
 
-This application helps manage student records, analyze academic performance, calculate grades, and generate useful performance reports through a simple and user-friendly interface.
+A Python-based desktop application for managing student records and reviewing academic performance through a Tkinter GUI. It stores records in CSV format and calculates grades, pass/fail status, rankings and class-level summaries.
 
-## 📌 Project Overview
+## Architecture
 
-The Student Performance Analyzer is a desktop application developed using Python and Tkinter.
-
-It allows users to:
-
-- Add student records
-- View all students
-- Search students
-- Edit student information
-- Delete student records
-- Calculate grades and pass/fail status
-- View student rankings
-- Generate individual student reports
-- Analyze overall class performance
-- View grade distribution
-- Store student data in CSV format
-## ✨ Features
-
-### 👨‍🎓 Student Management
-- Add new student records
-- View all student records
-- Search students by name or roll number
-- Edit student information
-- Delete student records
-- Duplicate roll number validation
-
-### 📊 Performance Analysis
-- Calculate total marks
-- Calculate average marks
-- Calculate percentage
-- Automatically assign grades
-- Determine Pass/Fail status
-- Identify highest and lowest performing subjects
-- Generate performance remarks
-
-### 🏆 Ranking System
-- Rank students based on performance
-- Identify top-performing students
-- View class performance statistics
-
-### 📄 Student Reports
-- Generate individual student performance reports
-- Display subject-wise marks
-- Show grade and percentage
-- Show Pass/Fail status
-- Display performance summary
-
-### 📈 Dashboard
-- Total number of students
-- Class average
-- Overall pass percentage
-- Top performer
-- Grade distribution
-## 🛠️ Technologies Used
-
-- **Python 3**
-- **Tkinter** – Graphical User Interface
-- **CSV** – Student data storage
-- **Git & GitHub** – Version control and project hosting
-
-## 📂 Project Structure
-
-```text
-Student-Performance-Analyzer/
-│
-├── main.py
-├── data/
-│   └── students.csv
-├── .gitignore
-└── README.md
+```mermaid
+flowchart TD
+    A[ Tkinter UI ] --> B[Input validation]
+    B --> C[Student records]
+    C --> D[CSV storage]
+    C --> E[Result calculation]
+    E --> F[Grades and pass/fail]
+    E --> G[Ranking and dashboard]
+    E --> H[Individual reports]
+    D --> I[Atomic file replacement]
 ```
 
-## Data and privacy
-Records are saved to `data/students.csv`, which Git ignores. Do not commit real student data. To try the app with made-up records, copy `data/students.example.csv` to `data/students.csv`.
+- **UI:** Tkinter screens for adding, editing, searching, ranking and reporting.
+- **Validation:** Roll-number checks and mark validation (finite values from 0 to 100).
+- **Calculation:** Subject totals, percentage, grade, pass/fail, highest/lowest subject and remarks.
+- **Storage:** CSV records; writes use a temporary file and atomic replacement so a failed write does not partially overwrite the existing file.
+
+## Features
+
+### Student management
+- Add, view, search, edit and delete student records.
+- Reject duplicate roll numbers.
+- Validate marks before saving.
+
+### Performance analysis
+- Calculate total marks and percentage.
+- Assign grades and determine pass/fail status.
+- Identify highest and lowest scoring subjects.
+- View class average, pass rate, top performer and grade distribution.
+
+### Reports and ranking
+- Generate individual subject-wise reports.
+- Rank students by percentage.
+
+## Run locally
+
+1. Install Python 3.10 or later.
+2. Clone the repository and open its folder.
+3. Start the application:
+
+```bash
+python main.py
+```
+
+For sample data, copy `data/students.example.csv` to `data/students.csv`. The application creates an empty CSV file if one does not exist.
 
 ## Tests
+
+Install the test dependency and run the suite:
+
 ```bash
-pip install "pytest>=9.0.3,<10"
+python -m pip install "pytest>=9.0.3,<10"
 python -m pytest -q
 ```
+
+GitHub Actions runs the tests on pull requests and pushes to `main`. The suite covers mark boundaries and invalid values, CSV round-tripping, and preservation of existing data when a write fails. The tests do not require a display server.
+
+## Data and privacy
+
+Records are stored locally in `data/students.csv`, which is ignored by Git. Do not commit real student records. Use the synthetic example file for demonstrations and testing.
