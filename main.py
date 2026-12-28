@@ -89,8 +89,13 @@ def save_students(students):
 # =========================================================
 
 def parse_mark(text):
-    """Return a mark from 0 to 100, or raise ValueError."""
-    mark = float(text)
+    """Return a mark from 0 to 100, or raise ValueError for invalid input."""
+    try:
+        mark = float(text)
+    except (TypeError, ValueError) as exc:
+        # CSV rows can contain None for empty cells; keep all bad input on
+        # the same validation path instead of leaking a TypeError to callers.
+        raise ValueError(str(exc)) from exc
     if not math.isfinite(mark) or not 0 <= mark <= 100:
         raise ValueError("Marks must be between 0 and 100")
     return mark
