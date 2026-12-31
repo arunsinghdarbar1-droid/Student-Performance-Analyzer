@@ -50,15 +50,42 @@ def create_data_file():
 
 
 def load_students():
+    """Load student records and fail clearly when the CSV schema is damaged."""
     create_data_file()
 
     students = []
 
     with open(CSV_FILE, "r", newline="", encoding="utf-8") as file:
         reader = csv.DictReader(file)
+        headers = reader.fieldnames
 
-        for row in reader:
-            students.append(row)
+        if headers is None:
+            return students
+
+        if len(headers) != len(set(headers)):
+            raise ValueError("Student CSV contains duplicate column names.")
+
+        missing_headers = [column for column in COLUMNS if column not in headers]
+        if missing_headers:
+            raise ValueError(
+                "Student CSV is missing required columns: "
+                + ", ".join(missing_headers)
+            )
+
+        for line_number, row in enumerate(reader, start=2):
+            if None in row:
+                raise ValueError(
+                    f"Student CSV row {line_number} contains more values than headers."
+                )
+
+            missing_values = [column for column in COLUMNS if row.get(column) is None]
+            if missing_values:
+                raise ValueError(
+                    f"Student CSV row {line_number} is missing values for: "
+                    + ", ".join(missing_values)
+                )
+
+            students.append({column: row[column] for column in COLUMNS})
 
     return students
 
