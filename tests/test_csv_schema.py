@@ -6,7 +6,7 @@ import main
 
 
 def write_csv(path, headers, rows):
-    with path.open("w", newline="", encoding="utf-8") as handle:
+    with open(path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(headers)
         writer.writerows(rows)
