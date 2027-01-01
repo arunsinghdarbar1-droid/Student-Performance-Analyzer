@@ -64,3 +64,10 @@ def test_load_students_rejects_rows_with_missing_values(monkeypatch, tmp_path):
 
     with pytest.raises(ValueError, match="row 2 is missing values for: Programming"):
         main.load_students()
+
+def test_load_students_rejects_empty_csv_file(monkeypatch, tmp_path):
+    configure_data_path(monkeypatch, tmp_path)
+    open(main.CSV_FILE, "w", encoding="utf-8").close()
+
+    with pytest.raises(ValueError, match="empty or missing its header row"):
+        main.load_students()
